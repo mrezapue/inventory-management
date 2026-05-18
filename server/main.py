@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from pydantic import BaseModel
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
+from datetime import datetime, timedelta
 
 app = FastAPI(title="Factory Inventory Management System")
 
@@ -119,6 +120,32 @@ class CreatePurchaseOrderRequest(BaseModel):
     unit_cost: float
     expected_delivery_date: str
     notes: Optional[str] = None
+
+class RestockingOrderItem(BaseModel):
+    sku: str
+    name: str
+    quantity: int
+    unit_cost: float
+    total_cost: float
+
+class CreateRestockingOrderRequest(BaseModel):
+    items: List[RestockingOrderItem]
+    total_budget: float
+    notes: Optional[str] = None
+
+class RestockingOrder(BaseModel):
+    id: str
+    order_number: str
+    items: List[RestockingOrderItem]
+    total_cost: float
+    total_budget: float
+    status: str
+    created_date: str
+    estimated_delivery: str
+    notes: Optional[str] = None
+
+# In-memory store for restocking orders (resets on server restart)
+restocking_orders: list = []
 
 # API endpoints
 @app.get("/")
@@ -303,6 +330,32 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+@app.get("/api/restocking-orders", response_model=List[RestockingOrder])
+def get_restocking_orders():
+    """Get all submitted restocking orders"""
+    return restocking_orders
+
+@app.post("/api/restocking-orders", response_model=RestockingOrder)
+def create_restocking_order(request: CreateRestockingOrderRequest):
+    """Submit a new restocking order from the budget planner"""
+    now = datetime.utcnow()
+    # 14-day fixed lead time
+    delivery_date = now + timedelta(days=14)
+
+    order = {
+        "id": str(len(restocking_orders) + 1),
+        "order_number": f"RST-{str(len(restocking_orders) + 1).zfill(4)}",
+        "items": [item.model_dump() for item in request.items],
+        "total_cost": sum(item.total_cost for item in request.items),
+        "total_budget": request.total_budget,
+        "status": "Submitted",
+        "created_date": now.strftime("%Y-%m-%dT%H:%M:%S"),
+        "estimated_delivery": delivery_date.strftime("%Y-%m-%dT%H:%M:%S"),
+        "notes": request.notes,
+    }
+    restocking_orders.append(order)
+    return order
 
 if __name__ == "__main__":
     import uvicorn
