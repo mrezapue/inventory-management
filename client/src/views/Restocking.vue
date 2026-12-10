@@ -1,22 +1,23 @@
 <template>
   <div class="restocking">
     <div class="page-header">
-      <h2>Restocking Planner</h2>
-      <p>Recommend items to restock based on demand forecasts and available budget</p>
+      <h2>{{ t('restocking.title') }}</h2>
+      <p>{{ t('restocking.description') }}</p>
     </div>
 
-    <div v-if="loading" class="loading">Loading recommendations...</div>
-    <div v-else-if="error" class="error">{{ error }}</div>
+    <div v-if="loading" class="loading">{{ t('restocking.loading') }}</div>
+    <div v-else-if="loadError" class="error">{{ t('restocking.loadError') }}</div>
     <div v-else>
       <!-- Success banner shown after a restocking order is submitted -->
       <div v-if="successMessage" class="success-banner">
         {{ successMessage }}
       </div>
+      <div v-if="submitError" class="error">{{ t('restocking.submitError') }}</div>
 
       <!-- Budget card -->
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Available Budget</h3>
+          <h3 class="card-title">{{ t('restocking.availableBudget') }}</h3>
           <span class="budget-amount">{{ formatCurrency(budget) }}</span>
         </div>
         <div class="budget-slider-wrap">
@@ -35,11 +36,11 @@
         </div>
         <div class="budget-summary-row">
           <div class="stat-card info">
-            <div class="stat-label">Selected Items Cost</div>
+            <div class="stat-label">{{ t('restocking.selectedCost') }}</div>
             <div class="stat-value" style="font-size: 1.5rem;">{{ formatCurrency(selectedCost) }}</div>
           </div>
           <div class="stat-card" :class="remainingBudget >= 0 ? 'success' : 'danger'">
-            <div class="stat-label">Remaining Budget</div>
+            <div class="stat-label">{{ t('restocking.remainingBudget') }}</div>
             <div
               class="stat-value"
               style="font-size: 1.5rem;"
@@ -54,23 +55,23 @@
       <!-- Recommendations card -->
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Restock Recommendations ({{ recommendedItems.length }} items)</h3>
+          <h3 class="card-title">{{ t('restocking.recommendations', { count: recommendedItems.length }) }}</h3>
         </div>
         <div v-if="recommendedItems.length === 0" class="loading">
-          No items require restocking at this time.
+          {{ t('restocking.none') }}
         </div>
         <div v-else class="table-container">
           <table>
             <thead>
               <tr>
                 <th style="width: 40px;"></th>
-                <th>Item Name</th>
-                <th>SKU</th>
-                <th>Demand Gap</th>
-                <th>Restock Qty</th>
-                <th>Unit Cost</th>
-                <th>Total Cost</th>
-                <th>Trend</th>
+                <th>{{ t('restocking.itemName') }}</th>
+                <th>{{ t('restocking.sku') }}</th>
+                <th>{{ t('restocking.demandGap') }}</th>
+                <th>{{ t('restocking.restockQty') }}</th>
+                <th>{{ t('restocking.unitCost') }}</th>
+                <th>{{ t('restocking.totalCost') }}</th>
+                <th>{{ t('restocking.trend') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -88,7 +89,7 @@
                 </td>
                 <td><strong>{{ item.name }}</strong></td>
                 <td class="sku-cell">{{ item.sku }}</td>
-                <td class="gap-cell">+{{ item.demand_gap }} units</td>
+                <td class="gap-cell">+{{ item.demand_gap }} {{ t('restocking.units') }}</td>
                 <td>{{ item.restock_qty }}</td>
                 <td>{{ formatCurrency(item.unit_cost) }}</td>
                 <td><strong>{{ formatCurrency(item.item_total) }}</strong></td>
@@ -103,12 +104,13 @@
 
       <!-- Place Order button row -->
       <div v-if="selectedItems.length > 0" class="place-order-row">
+        <p v-if="overBudget" class="over-budget-hint">{{ t('restocking.overBudget') }}</p>
         <button
           class="place-order-btn"
-          :disabled="submitting"
+          :disabled="submitting || overBudget"
           @click="placeOrder"
         >
-          {{ submitting ? 'Submitting...' : `Place Order (${selectedItems.length} items — ${formatCurrency(selectedCost)})` }}
+          {{ submitting ? t('restocking.submitting') : t('restocking.placeOrder', { count: selectedItems.length, total: formatCurrency(selectedCost) }) }}
         </button>
       </div>
     </div>
@@ -118,12 +120,15 @@
 <script>
 import { ref, computed, watch, onMounted } from 'vue'
 import { api } from '../api'
+import { useI18n } from '../composables/useI18n'
 
 export default {
   name: 'Restocking',
   setup() {
+    const { t } = useI18n()
     const loading = ref(true)
-    const error = ref(null)
+    const loadError = ref(false)
+    const submitError = ref(false)
     const submitting = ref(false)
     const successMessage = ref('')
 
@@ -233,10 +238,11 @@ export default {
 
     // How much budget is left after the selection
     const remainingBudget = computed(() => budget.value - selectedCost.value)
+    const overBudget = computed(() => remainingBudget.value < 0)
 
     const loadData = async () => {
       loading.value = true
-      error.value = null
+      loadError.value = false
       try {
         // Fetch demand forecasts and inventory in parallel
         const [forecasts, inventory] = await Promise.all([
@@ -249,7 +255,7 @@ export default {
         // After data loads, initialise selectedSkus with the affordable set
         selectedSkus.value = new Set(affordableItems.value.map((i) => i.sku))
       } catch (err) {
-        error.value = 'Failed to load recommendations. Please try again.'
+        loadError.value = true
         console.error(err)
       } finally {
         loading.value = false
@@ -257,10 +263,11 @@ export default {
     }
 
     const placeOrder = async () => {
-      if (selectedItems.value.length === 0 || submitting.value) return
+      if (selectedItems.value.length === 0 || submitting.value || overBudget.value) return
 
       submitting.value = true
       successMessage.value = ''
+      submitError.value = false
       try {
         const payload = {
           items: selectedItems.value.map((item) => ({
@@ -274,25 +281,22 @@ export default {
         }
         const result = await api.submitRestockingOrder(payload)
 
-        // Format estimated delivery date if present
         let deliveryStr = ''
         if (result.estimated_delivery) {
           const d = new Date(result.estimated_delivery)
           if (!isNaN(d.getTime())) {
-            deliveryStr = ` Estimated delivery: ${d.toLocaleDateString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric'
-            })}`
+            const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+            deliveryStr = ' ' + t('restocking.estimatedDelivery', { date })
           }
         }
 
-        successMessage.value = `Order ${result.order_number || 'RST-' + Date.now()} submitted!${deliveryStr}`
+        successMessage.value =
+          t('restocking.submitted', { number: result.order_number, days: result.lead_time_days }) + deliveryStr
 
         // Clear the selection after a successful order
         selectedSkus.value = new Set()
       } catch (err) {
-        error.value = 'Failed to submit order. Please try again.'
+        submitError.value = true
         console.error(err)
       } finally {
         submitting.value = false
@@ -303,7 +307,10 @@ export default {
 
     return {
       loading,
-      error,
+      t,
+      loadError,
+      submitError,
+      overBudget,
       submitting,
       successMessage,
       budget,
@@ -328,12 +335,12 @@ export default {
 
 /* Success banner */
 .success-banner {
-  background: #d1fae5;
+  background: var(--color-success-bg);
   border: 1px solid #6ee7b7;
-  color: #065f46;
+  color: var(--color-success-fg);
   border-radius: 8px;
-  padding: 0.875rem 1.25rem;
-  margin-bottom: 1.25rem;
+  padding: 0.875rem var(--space-5);
+  margin-bottom: var(--space-5);
   font-weight: 500;
   font-size: 0.938rem;
 }
@@ -342,17 +349,17 @@ export default {
 .budget-amount {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--color-text);
   letter-spacing: -0.025em;
 }
 
 .budget-slider-wrap {
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--space-5);
 }
 
 .budget-slider {
   width: 100%;
-  accent-color: #2563eb;
+  accent-color: var(--color-primary);
   cursor: pointer;
   margin-bottom: 0.375rem;
 }
@@ -361,12 +368,12 @@ export default {
   display: flex;
   justify-content: space-between;
   font-size: 0.75rem;
-  color: #94a3b8;
+  color: var(--color-text-faint);
 }
 
 .budget-summary-row {
   display: flex;
-  gap: 1.25rem;
+  gap: var(--space-5);
 }
 
 .budget-summary-row .stat-card {
@@ -376,18 +383,18 @@ export default {
 
 /* Over-budget text override */
 .over-budget {
-  color: #dc2626 !important;
+  color: var(--color-danger) !important;
 }
 
 /* Table tweaks */
 .sku-cell {
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .gap-cell {
-  color: #059669;
+  color: var(--color-success);
   font-weight: 600;
 }
 
@@ -399,15 +406,22 @@ export default {
 .place-order-row {
   display: flex;
   justify-content: flex-end;
-  margin-top: 0.25rem;
-  margin-bottom: 1.5rem;
+  margin-top: var(--space-1);
+  margin-bottom: var(--space-6);
+}
+
+.over-budget-hint {
+  color: #b91c1c;
+  font-size: 0.875rem;
+  margin: 0 var(--space-4) 0 0;
+  align-self: center;
 }
 
 .place-order-btn {
-  background: #2563eb;
+  background: var(--color-primary);
   color: #ffffff;
   border: none;
-  padding: 0.75rem 2rem;
+  padding: var(--space-3) var(--space-8);
   border-radius: 8px;
   font-weight: 600;
   font-size: 0.938rem;
@@ -416,11 +430,11 @@ export default {
 }
 
 .place-order-btn:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: var(--color-primary-hover);
 }
 
 .place-order-btn:disabled {
-  background: #94a3b8;
+  background: var(--color-text-faint);
   cursor: not-allowed;
 }
 </style>

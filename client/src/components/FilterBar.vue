@@ -113,16 +113,16 @@ export default {
 .filters-container {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 0 2rem;
+  padding: 0 var(--space-8);
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .filters-grid {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-4);
   flex: 1;
   flex-wrap: wrap;
 }
@@ -130,25 +130,25 @@ export default {
 .filter-group {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .filter-group label {
   font-size: 0.6875rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--color-text-muted);
   white-space: nowrap;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .filter-select {
-  padding: 0.375rem 0.75rem;
-  border: 1px solid #e2e8f0;
+  padding: 0.375rem var(--space-3);
+  border: 1px solid var(--color-border);
   border-radius: 6px;
   font-size: 0.8125rem;
-  color: #0f172a;
-  background: #f8fafc;
+  color: var(--color-text);
+  background: var(--color-bg);
   cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s;
   font-weight: 500;
@@ -156,7 +156,7 @@ export default {
 }
 
 .filter-select:hover {
-  border-color: #94a3b8;
+  border-color: var(--color-text-faint);
   background: #ffffff;
 }
 
@@ -173,17 +173,17 @@ export default {
   justify-content: center;
   padding: 0.375rem;
   background: white;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: 6px;
-  color: #94a3b8;
+  color: var(--color-text-faint);
   cursor: pointer;
   transition: all 0.15s;
   flex-shrink: 0;
 }
 
 .reset-filters-btn:hover:not(:disabled) {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
+  background: var(--color-border-subtle);
+  border-color: var(--color-border-strong);
   color: #475569;
 }
 

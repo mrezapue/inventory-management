@@ -121,6 +121,9 @@ class CreatePurchaseOrderRequest(BaseModel):
     expected_delivery_date: str
     notes: Optional[str] = None
 
+# Fixed supplier lead time for restocking orders
+RESTOCK_LEAD_TIME_DAYS = 14
+
 class RestockingOrderItem(BaseModel):
     sku: str
     name: str
@@ -142,6 +145,7 @@ class RestockingOrder(BaseModel):
     status: str
     created_date: str
     estimated_delivery: str
+    lead_time_days: int = RESTOCK_LEAD_TIME_DAYS
     notes: Optional[str] = None
 
 # In-memory store for restocking orders (resets on server restart)
@@ -340,8 +344,7 @@ def get_restocking_orders():
 def create_restocking_order(request: CreateRestockingOrderRequest):
     """Submit a new restocking order from the budget planner"""
     now = datetime.utcnow()
-    # 14-day fixed lead time
-    delivery_date = now + timedelta(days=14)
+    delivery_date = now + timedelta(days=RESTOCK_LEAD_TIME_DAYS)
 
     order = {
         "id": str(len(restocking_orders) + 1),
@@ -352,6 +355,7 @@ def create_restocking_order(request: CreateRestockingOrderRequest):
         "status": "Submitted",
         "created_date": now.strftime("%Y-%m-%dT%H:%M:%S"),
         "estimated_delivery": delivery_date.strftime("%Y-%m-%dT%H:%M:%S"),
+        "lead_time_days": RESTOCK_LEAD_TIME_DAYS,
         "notes": request.notes,
     }
     restocking_orders.append(order)

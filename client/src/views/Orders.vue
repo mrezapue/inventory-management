@@ -8,21 +8,25 @@
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
-      <!-- Submitted Restocking Orders — only shown when at least one order exists -->
-      <div v-if="restockingOrders.length > 0" class="card">
+      <!-- Submitted Orders (from the Restocking tab) -->
+      <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Submitted Restocking Orders</h3>
+          <h3 class="card-title">{{ t('submittedOrders.title') }}</h3>
           <span class="restocking-count-badge">{{ restockingOrders.length }}</span>
         </div>
-        <div class="table-container">
+        <div v-if="restockingOrders.length === 0" class="loading">
+          {{ t('submittedOrders.empty') }}
+        </div>
+        <div v-else class="table-container">
           <table>
             <thead>
               <tr>
-                <th>Order Number</th>
-                <th>Items</th>
-                <th>Total Cost</th>
-                <th>Status</th>
-                <th>Estimated Delivery</th>
+                <th>{{ t('submittedOrders.orderNumber') }}</th>
+                <th>{{ t('submittedOrders.items') }}</th>
+                <th>{{ t('submittedOrders.totalCost') }}</th>
+                <th>{{ t('submittedOrders.status') }}</th>
+                <th>{{ t('submittedOrders.leadTime') }}</th>
+                <th>{{ t('submittedOrders.estimatedDelivery') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -31,7 +35,7 @@
                 <td>
                   <details class="items-details">
                     <summary class="items-summary">
-                      {{ ro.items.length }} {{ ro.items.length === 1 ? 'item' : 'items' }}
+                      {{ ro.items.length }} {{ ro.items.length === 1 ? t('submittedOrders.item') : t('submittedOrders.itemsPlural') }}
                     </summary>
                     <div class="items-dropdown">
                       <div v-for="item in ro.items" :key="item.sku" class="item-entry">
@@ -43,6 +47,7 @@
                 </td>
                 <td><strong>${{ ro.total_cost.toLocaleString() }}</strong></td>
                 <td><span class="badge info">{{ ro.status }}</span></td>
+                <td>{{ t('submittedOrders.days', { days: ro.lead_time_days }) }}</td>
                 <td>{{ formatDeliveryDate(ro.estimated_delivery) }}</td>
               </tr>
             </tbody>
@@ -241,8 +246,8 @@ export default {
 <style scoped>
 /* Restocking orders count pill */
 .restocking-count-badge {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--color-info-bg);
+  color: var(--color-info-fg);
   border-radius: 99px;
   padding: 2px 10px;
   font-size: 0.75rem;
@@ -311,7 +316,7 @@ export default {
 }
 
 .items-summary:hover {
-  color: #2563eb;
+  color: var(--color-primary);
   text-decoration: underline;
 }
 
@@ -320,12 +325,12 @@ export default {
   position: absolute;
   top: 100%;
   left: 0;
-  margin-top: 0.5rem;
+  margin-top: var(--space-2);
   background: white;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  padding: 0.75rem;
+  padding: var(--space-3);
   z-index: 10;
   min-width: 300px;
   max-width: 400px;
@@ -334,9 +339,9 @@ export default {
 .item-entry {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid #f1f5f9;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .item-entry:last-child {
@@ -346,11 +351,11 @@ export default {
 .item-name {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #0f172a;
+  color: var(--color-text);
 }
 
 .item-meta {
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 </style>

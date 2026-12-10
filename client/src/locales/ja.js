@@ -6,6 +6,8 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    reports: 'レポート',
+    restocking: '補充',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -99,6 +101,48 @@ export default {
       location: '場所',
       status: 'ステータス'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充プランナー',
+    description: '需要予測と利用可能な予算に基づいて補充する品目を提案します',
+    loading: '推奨を読み込み中...',
+    loadError: '推奨の読み込みに失敗しました。もう一度お試しください。',
+    submitError: '注文の送信に失敗しました。もう一度お試しください。',
+    availableBudget: '利用可能な予算',
+    selectedCost: '選択品目の費用',
+    remainingBudget: '残り予算',
+    recommendations: '補充の推奨（{count}品目）',
+    none: '現在、補充が必要な品目はありません。',
+    itemName: '品名',
+    sku: 'SKU',
+    demandGap: '需要ギャップ',
+    restockQty: '補充数量',
+    unitCost: '単価',
+    totalCost: '合計費用',
+    trend: 'トレンド',
+    units: '個',
+    placeOrder: '注文する（{count}品目 — {total}）',
+    submitting: '送信中...',
+    overBudget: '選択した品目が予算を超えています。品目の選択を外すか予算を増やしてください。',
+    submitted: '注文 {number} を送信しました。リードタイム: {days}日。',
+    estimatedDelivery: '納品予定日: {date}'
+  },
+
+  // Submitted restocking orders (Orders tab)
+  submittedOrders: {
+    title: '送信済み注文',
+    empty: '送信済みの補充注文はまだありません。補充タブから注文してください。',
+    orderNumber: '注文番号',
+    items: '品目',
+    item: '品目',
+    itemsPlural: '品目',
+    totalCost: '合計費用',
+    status: 'ステータス',
+    leadTime: 'リードタイム',
+    days: '{days}日',
+    estimatedDelivery: '納品予定日'
   },
 
   // Orders

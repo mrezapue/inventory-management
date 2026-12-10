@@ -6,6 +6,8 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    reports: 'Reports',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -99,6 +101,48 @@ export default {
       location: 'Location',
       status: 'Status'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking Planner',
+    description: 'Recommend items to restock based on demand forecasts and available budget',
+    loading: 'Loading recommendations...',
+    loadError: 'Failed to load recommendations. Please try again.',
+    submitError: 'Failed to submit order. Please try again.',
+    availableBudget: 'Available Budget',
+    selectedCost: 'Selected Items Cost',
+    remainingBudget: 'Remaining Budget',
+    recommendations: 'Restock Recommendations ({count} items)',
+    none: 'No items require restocking at this time.',
+    itemName: 'Item Name',
+    sku: 'SKU',
+    demandGap: 'Demand Gap',
+    restockQty: 'Restock Qty',
+    unitCost: 'Unit Cost',
+    totalCost: 'Total Cost',
+    trend: 'Trend',
+    units: 'units',
+    placeOrder: 'Place Order ({count} items — {total})',
+    submitting: 'Submitting...',
+    overBudget: 'Selected items exceed your budget. Deselect items or raise the budget to place the order.',
+    submitted: 'Order {number} submitted! Lead time: {days} days.',
+    estimatedDelivery: 'Estimated delivery: {date}'
+  },
+
+  // Submitted restocking orders (Orders tab)
+  submittedOrders: {
+    title: 'Submitted Orders',
+    empty: 'No restocking orders submitted yet. Place one from the Restocking tab.',
+    orderNumber: 'Order Number',
+    items: 'Items',
+    item: 'item',
+    itemsPlural: 'items',
+    totalCost: 'Total Cost',
+    status: 'Status',
+    leadTime: 'Lead Time',
+    days: '{days} days',
+    estimatedDelivery: 'Estimated Delivery'
   },
 
   // Orders
